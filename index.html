@@ -188,6 +188,7 @@
   .pf-card-value.pos { color: var(--bull); }
   .pf-card-value.neg { color: var(--bear); }
   .pf-card-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+  .pf-card-value.pf-ratio { font-size: 26px; }
   .holdings-grid { display: flex; gap: 20px; }
   .holdings-col { flex: 1; min-width: 0; }
   .holdings-title { font-size: 14px; font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
@@ -310,9 +311,8 @@
     <div style="display:flex;align-items:center;gap:16px;margin-bottom:14px">
       <h3 style="margin:0">实盘</h3>
       <div class="strategy-toggle" id="strategy-toggle">
-        <span class="active" data-s="s1">基准策略</span>
- <span data-s="s2">实验策略</span>
-        <span data-s="s3">集中策略</span>
+        <span class="active" data-s="s1">JLQ-4.1-Flash</span>
+        <span data-s="s2">JLQ-4.1-Pro</span>
       </div>
     </div>
     <div class="card">
@@ -733,7 +733,7 @@ function initRegimeCharts() {
 // ════════ Portfolio Page ════════
 let _currentStrategy = 's1';
 function renderPortfolio() {
-  const pf = _currentStrategy === 's1' ? window.PORTFOLIO_DATA : (_currentStrategy === 's2' ? window.PORTFOLIO_DATA_S2 : window.PORTFOLIO_DATA_S3);
+  const pf = _currentStrategy === 's2' ? window.PORTFOLIO_DATA_S2 : window.PORTFOLIO_DATA;
   if (!pf) return;
   const L = pf.latest;
 
@@ -750,19 +750,20 @@ function renderPortfolio() {
       <div class="pf-card-sub">NAV: ${L.nav.toFixed(4)} · 基准: ${L.zz1500_nav.toFixed(4)}</div>
     </div>
     <div class="pf-card">
-      <div class="pf-card-label">累计收益</div>
-      <div class="pf-card-value ${posNeg(L.cum_return_pct)}">${fmtPct(L.cum_return_pct)}</div>
+      <div class="pf-card-label">理论年化收益</div>
+      <div class="pf-card-value ${posNeg(L.ann_return_pct)}">${fmtPct(L.ann_return_pct)}</div>
       <div class="pf-card-sub">超额: ${(L.excess_nav * 100 - 100).toFixed(2)}%</div>
     </div>
     <div class="pf-card">
       <div class="pf-card-label">当前仓位</div>
       <div class="pf-card-value">${L.invested_pct.toFixed(1)}%</div>
       <div class="pf-card-sub">${L.n_positions} 只 · ${fmtY(L.invested_value)}</div>
+      <div class="pf-card-sub">现金 ${fmtY(L.cash)}</div>
     </div>
     <div class="pf-card">
-      <div class="pf-card-label">当前现金</div>
-      <div class="pf-card-value">${fmtY(L.cash)}</div>
-      <div class="pf-card-sub">总权益 ${fmtY(L.equity)}</div>
+      <div class="pf-card-label">夏普比率</div>
+      <div class="pf-card-value pf-ratio">${L.sharpe.toFixed(2)}</div>
+      <div class="pf-card-sub">卡玛比率 ${L.calmar.toFixed(2)}</div>
     </div>
     <div class="pf-card">
       <div class="pf-card-label">摩擦成本</div>
@@ -916,18 +917,13 @@ document.querySelectorAll('#strategy-toggle span').forEach(function(el) {
       renderStatusCard();
       renderMiniChart();
     }
-    // Load portfolio.js after data.js
+    // Load the per-account payloads after data.js
     var p = document.createElement('script');
-    p.src = 'portfolio.js?v=' + Date.now();
+    p.src = 'portfolio_flash.js?v=' + Date.now();
     p.onload = function() {
- // Load 实验策略 portfolio
+      // Load JLQ-4-Pro portfolio
       var p2 = document.createElement('script');
-      p2.src = 'portfolio_s2.js?v=' + Date.now();
-      p2.onload = function() {
-        var p3 = document.createElement('script');
-        p3.src = 'portfolio_s3.js?v=' + Date.now();
-        document.head.appendChild(p3);
-      };
+      p2.src = 'portfolio_pro.js?v=' + Date.now();
       document.head.appendChild(p2);
     };
     document.head.appendChild(p);
